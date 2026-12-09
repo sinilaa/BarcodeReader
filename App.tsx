@@ -3,33 +3,47 @@ import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { CameraView, useCameraPermissions, BarcodeScanningResult } from 'expo-camera';
 
 export default function App() {
+  // Check camera permissions and get the function to request permission
   const [permission, requestPermission] = useCameraPermissions();
+  // Track whether a barcode has already been scanned
   const [scanned, setScanned] = useState(false);
+  // Store the scanned barcode number
   const [barcode, setBarcode] = useState<string | null>(null);
+  // Store the type of the scanned barcode
   const [barcodeType, setBarcodeType] = useState<string>('');
 
+  // This function is called when the camera detects a barcode
   const handleBarcodeScanned = (result: BarcodeScanningResult) => {
+
+    // Prevent the same barcode from being scanned multiple times
     if (scanned) return;
 
+    // Mark the barcode as scanned
     setScanned(true);
+    // Save the barcode number from the scan result
     setBarcode(result.data);
     setBarcodeType(result.type.toUpperCase());
   };
 
+  // Wait until camera permission information has loaded
   if (!permission) {
     return (
       <View style={styles.container}>
-        <Text>Ladataan kameran käyttöoikeuksia...</Text>
+        <Text>Waiting camera permissions...</Text>
       </View>
     );
   }
 
+  // Check if the user has granted camera permission
   if (!permission.granted) {
     return (
       <View style={styles.container}>
         <Text style={styles.title}>Barcode Reader</Text>
-        <Text style={styles.description}> The app requires camera access to read barcodes.</Text>
+        <Text style={styles.description}>
+          The app requires camera access to read barcodes.
+        </Text>
 
+        {/* Button to request camera permission */}
         <TouchableOpacity
           style={styles.button}
           onPress={requestPermission}
@@ -45,25 +59,31 @@ export default function App() {
   return (
     <View style={styles.container}>
       <Text style={styles.title}>Barcode Reader</Text>
-
       <Text style={styles.description}>
         Point the camera at the EAN barcode
       </Text>
-
       <View style={styles.cameraContainer}>
+
+        {/* Show the camera only if no barcode has been scanned */}
         {!scanned && (
           <CameraView
             style={styles.camera}
+            // Use the back camera of the phone
             facing="back"
+            // Define which barcode types the camera should recognize
             barcodeScannerSettings={{
               barcodeTypes: ['ean13', 'ean8'],
             }}
+
+            // Call the barcode scanning function when a barcode is detected
             onBarcodeScanned={handleBarcodeScanned}
           />
         )}
 
+        {/* Display the scanned barcode information */}
         {scanned && (
           <View style={styles.scannedContainer}>
+
             <Text style={styles.successText}>
               Barcode scanned!
             </Text>
@@ -79,9 +99,12 @@ export default function App() {
         )}
       </View>
 
+      {/* Show the button after a barcode has been scanned */}
       {scanned && (
         <TouchableOpacity
           style={styles.button}
+
+          // Reset the scanned data to allow scanning a new barcode
           onPress={() => {
             setScanned(false);
             setBarcode(null);
