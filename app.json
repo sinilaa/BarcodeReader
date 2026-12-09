@@ -1,5 +1,14 @@
 {
   "expo": {
+    "plugins": [
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Allow $(PRODUCT_NAME) to access your camera",
+          "barcodeScannerEnabled": true
+        }
+      ]
+    ],
     "name": "BarcodeReader",
     "slug": "BarcodeReader",
     "version": "1.0.0",
